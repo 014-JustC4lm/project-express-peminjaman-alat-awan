@@ -35,7 +35,45 @@ app.delete("/items/:id", (req, res) => {
     res.status(200).json({ message: "Item berhasil dihapus" });
 });
 
+app.put("/items/:id/modify", (req, res) => {
+    const { id } = req.params;
+    const { name, available } = req.body;
 
+    const item = items.find(item => item.id == id);
+    if (item) {
+        item.name = name;
+        item.available = available;
+        res.json(item);
+    } else {
+        res.status(404).json({ message: "Item tidak ditemukan" });
+    }
+});
+
+app.put("/items/:id/borrow", (req, res) => {
+    const { id } = req.params;
+    const item = items.find(item => item.id == id);
+    if (!item) {
+        return res.status(404).json({ error: "Item tidak ditemukan" });
+    }
+    if (!item.available) {
+        return res.status(400).json({ error: "Item tidak tersedia saat ini" });
+    }
+    item.available = false;
+    res.json({ message: "Item berhasil dipinjam", item });
+});
+
+app.put("/items/:id/return", (req, res) => {
+    const { id } = req.params;
+    const item = items.find(item => item.id == id);
+    if (!item) {
+        return res.status(404).json({ error: "Item tidak ditemukan" });
+    }
+    if (item.available) {
+        return res.status(400).json({ error: "Item sudah tersedia!" });
+    }
+    item.available = true;
+    res.json({ message: "Item berhasil dikembalikan", item });
+});
 
 
 app.get("/", (req, res)=> {
